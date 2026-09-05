@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ControlAgro | Gestão Rural</title>
 
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
 :root {
@@ -1064,6 +1066,7 @@ textarea.form-control {
 }
 
 
+
 /* =========================
    FILTRO MENSAL + AÇÕES CRUD
 ========================= */
@@ -1181,6 +1184,7 @@ textarea.form-control {
 }
 
 
+
 .weight-triple {
     display: grid;
     grid-template-columns: repeat(3, minmax(62px, 1fr));
@@ -1231,6 +1235,7 @@ textarea.form-control {
 }
 
 
+
 .weight-conv {
     display:block;
     margin-top:4px;
@@ -1238,6 +1243,226 @@ textarea.form-control {
     font-weight:500;
     color:var(--texto-secundario);
 }
+
+
+/* =========================
+   DASHBOARD OPERACIONAL
+========================= */
+.ops-section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 12px;
+    margin: 4px 0 12px;
+}
+
+.ops-section-title h2 {
+    font-size: 16px;
+}
+
+.ops-section-title small {
+    color: var(--texto-secundario);
+    font-size: 10px;
+}
+
+.ops-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.ops-card {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 17px;
+    box-shadow: var(--sombra);
+    min-width: 0;
+}
+
+.ops-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.ops-card-label {
+    color: var(--texto-secundario);
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+}
+
+.ops-card-icon {
+    font-size: 18px;
+}
+
+.ops-card-value {
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.ops-card-sub {
+    margin-top: 7px;
+    color: var(--texto-secundario);
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.ops-card.danger .ops-card-value { color: var(--vermelho); }
+.ops-card.warning .ops-card-value { color: #a36e00; }
+.ops-card.success .ops-card-value { color: var(--verde); }
+
+.backup-box {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: #f8faf9;
+}
+
+.backup-box h3 {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.backup-box p {
+    color: var(--texto-secundario);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+
+
+@media (max-width: 1200px) {
+    .ops-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 800px) {
+    .ops-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .ops-kpi-grid { grid-template-columns: 1fr; }
+}
+
+
+/* =========================
+   PREENCHIMENTO EM MASSA
+========================= */
+.bulk-entry-wrap {
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.bulk-entry-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: #f8faf9;
+    border-bottom: 1px solid var(--borda);
+}
+
+.bulk-entry-toolbar small {
+    color: var(--texto-secundario);
+    font-size: 10px;
+}
+
+.bulk-entry-table-wrap {
+    overflow: auto;
+    max-height: 52vh;
+}
+
+.bulk-entry-table {
+    min-width: 920px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.bulk-entry-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f8faf9;
+    padding: 8px;
+    white-space: nowrap;
+}
+
+.bulk-entry-table td {
+    padding: 6px;
+    vertical-align: middle;
+}
+
+.bulk-entry-table .form-control {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+    min-width: 105px;
+}
+
+.bulk-entry-table .bulk-brinco { min-width: 90px; }
+.bulk-entry-table .bulk-categoria { min-width: 125px; }
+.bulk-entry-table .bulk-lote { min-width: 120px; }
+.bulk-entry-table .bulk-date { min-width: 130px; }
+.bulk-entry-table .bulk-peso { min-width: 105px; }
+.bulk-entry-table .bulk-animal { min-width: 250px; }
+
+.bulk-row-number {
+    width: 42px;
+    min-width: 42px;
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.bulk-remove-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid #f1cccc;
+    background: #fff;
+    color: var(--vermelho);
+    cursor: pointer;
+}
+
+.bulk-summary {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--verde-claro);
+    color: var(--verde-escuro);
+    font-size: 11px;
+}
+
+.bulk-hint {
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--texto-secundario);
+    line-height: 1.5;
+}
+
+.bulk-weight-preview {
+    min-width: 115px;
+    font-size: 9px;
+    color: var(--texto-secundario);
+    line-height: 1.35;
+}
+
 </style>
 </head>
 
@@ -1349,6 +1574,7 @@ textarea.form-control {
 <div class="content">
 
 
+
 <div class="period-filter-bar" id="periodFilterBar">
     <div class="period-filter-info">
         <strong>📅 Mês de referência</strong>
@@ -1362,6 +1588,7 @@ textarea.form-control {
         <button class="ghost-btn" type="button" onclick="limparFiltroMes()">Ver todo histórico</button>
     </div>
 </div>
+
 
 
 <!-- =========================
@@ -1439,6 +1666,60 @@ textarea.form-control {
             <div class="kpi-change" id="kpiEstoqueChange">Aguardando estoque</div>
         </div>
 
+    </div>
+
+    <div class="ops-section-title">
+        <div>
+            <h2>📋 Dashboard operacional</h2>
+            <small>Situação atual calculada a partir do rebanho e das pesagens salvas no Firebase.</small>
+        </div>
+    </div>
+
+    <div class="ops-kpi-grid">
+        <div class="ops-card warning">
+            <div class="ops-card-head">
+                <span class="ops-card-label">Animais sem pesagem</span>
+                <span class="ops-card-icon">⏱️</span>
+            </div>
+            <div class="ops-card-value" id="opsSemPesagem">—</div>
+            <div class="ops-card-sub" id="opsSemPesagemSub">Aguardando dados</div>
+        </div>
+
+        <div class="ops-card warning">
+            <div class="ops-card-head">
+                <span class="ops-card-label">GMD abaixo da meta</span>
+                <span class="ops-card-icon">📉</span>
+            </div>
+            <div class="ops-card-value" id="opsGmdAbaixoMeta">—</div>
+            <div class="ops-card-sub" id="opsGmdAbaixoMetaSub">Configure a meta de GMD</div>
+        </div>
+
+        <div class="ops-card danger">
+            <div class="ops-card-head">
+                <span class="ops-card-label">Animais com perda de peso</span>
+                <span class="ops-card-icon">⚠️</span>
+            </div>
+            <div class="ops-card-value" id="opsPerdaPeso">—</div>
+            <div class="ops-card-sub">Considera a pesagem mais recente de cada animal</div>
+        </div>
+
+        <div class="ops-card success">
+            <div class="ops-card-head">
+                <span class="ops-card-label">Lote com melhor GMD</span>
+                <span class="ops-card-icon">🏆</span>
+            </div>
+            <div class="ops-card-value" id="opsMelhorLote">—</div>
+            <div class="ops-card-sub" id="opsMelhorLoteSub">Aguardando GMD por lote</div>
+        </div>
+
+        <div class="ops-card">
+            <div class="ops-card-head">
+                <span class="ops-card-label">Lote com pior GMD</span>
+                <span class="ops-card-icon">🔎</span>
+            </div>
+            <div class="ops-card-value" id="opsPiorLote">—</div>
+            <div class="ops-card-sub" id="opsPiorLoteSub">Aguardando GMD por lote</div>
+        </div>
     </div>
 
     <!-- GRÁFICOS -->
@@ -1529,6 +1810,7 @@ textarea.form-control {
 </section>
 
 
+
 <!-- =========================
      REBANHO
 ========================= -->
@@ -1542,9 +1824,17 @@ textarea.form-control {
             <p>Controle e acompanhamento individual dos animais.</p>
         </div>
 
-        <button class="primary-btn" onclick="cadastrarAnimalNuvem()">
-            + Novo animal
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary-btn" onclick="abrirPreenchimentoMassa('rebanho')">
+                ✍️ Preencher em massa
+            </button>
+            <button class="secondary-btn" onclick="abrirImportacaoPlanilha('rebanho')">
+                📤 Importar planilha
+            </button>
+            <button class="primary-btn" onclick="cadastrarAnimalNuvem()">
+                + Novo animal
+            </button>
+        </div>
 
     </div>
 
@@ -1612,6 +1902,7 @@ textarea.form-control {
 </section>
 
 
+
 <!-- =========================
      PESAGENS
 ========================= -->
@@ -1625,9 +1916,17 @@ textarea.form-control {
             <p>Histórico de evolução de peso dos animais.</p>
         </div>
 
-        <button class="primary-btn" onclick="abrirModalPesagem()">
-            + Registrar pesagem
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="secondary-btn" onclick="abrirPreenchimentoMassa('pesagens')">
+                ✍️ Preencher em massa
+            </button>
+            <button class="secondary-btn" onclick="abrirImportacaoPlanilha('pesagens')">
+                📤 Importar planilha
+            </button>
+            <button class="primary-btn" onclick="abrirModalPesagem()">
+                + Registrar pesagem
+            </button>
+        </div>
 
     </div>
 
@@ -1646,6 +1945,7 @@ textarea.form-control {
                     <tr>
                         <th>Data</th>
                         <th>Animal</th>
+                        <th>Categoria</th>
                         <th>Lote</th>
                         <th>Peso anterior (KG / @15 / @30)</th>
                         <th>Peso atual (KG / @15 / @30)</th>
@@ -1655,7 +1955,7 @@ textarea.form-control {
                     </tr>
                 </thead>
 
-                <tbody id="tabelaPesagensCorpo"><tr><td colspan="8"><div class="empty-state">Carregando pesagens do Firebase...</div></td></tr></tbody>
+                <tbody id="tabelaPesagensCorpo"><tr><td colspan="9"><div class="empty-state">Carregando pesagens do Firebase...</div></td></tr></tbody>
 
             </table>
 
@@ -1664,6 +1964,7 @@ textarea.form-control {
     </div>
 
 </section>
+
 
 
 <!-- =========================
@@ -1710,6 +2011,7 @@ textarea.form-control {
     </div>
 
 </section>
+
 
 
 <!-- =========================
@@ -1794,6 +2096,7 @@ textarea.form-control {
 </section>
 
 
+
 <!-- =========================
      VENDAS
 ========================= -->
@@ -1849,6 +2152,7 @@ textarea.form-control {
 </section>
 
 
+
 <!-- =========================
      OPERAÇÕES
 ========================= -->
@@ -1892,6 +2196,7 @@ textarea.form-control {
     </div>
 
 </section>
+
 
 
 <!-- =========================
@@ -1962,6 +2267,7 @@ textarea.form-control {
 </section>
 
 
+
 <!-- =========================
      CONFIGURAÇÕES
 ========================= -->
@@ -2006,6 +2312,11 @@ textarea.form-control {
                     <label for="cfgPesagemAtrasada">Pesagem atrasada (dias)</label>
                     <input class="form-control" id="cfgPesagemAtrasada" type="number" min="1">
                 </div>
+
+                <div class="form-group">
+                    <label for="cfgGmdMeta">Meta de GMD (kg/dia)</label>
+                    <input class="form-control" id="cfgGmdMeta" type="number" min="0" step="0.01" placeholder="Ex.: 0,70">
+                </div>
             </div>
         </div>
 
@@ -2033,7 +2344,12 @@ textarea.form-control {
                 </div>
             </div>
 
-            
+            <div class="backup-box">
+                <h3>💾 Backup completo da propriedade</h3>
+                <p>Gera um arquivo JSON com rebanho, pesagens, estoque, financeiro, vendas, operações, configurações e auditoria. Registros excluídos logicamente também entram no backup.</p>
+                <button class="primary-btn" type="button" onclick="exportarBackupCompleto(this)">⬇ Gerar backup completo</button>
+                <div class="data-source-note">O arquivo é uma cópia adicional de segurança e não substitui os backups do próprio Firebase.</div>
+            </div>
 <div class="alert success" style="margin-top:14px;">
     <div>☁️</div>
     <div>
@@ -2066,6 +2382,7 @@ textarea.form-control {
 
 </div>
 </main>
+
 
 
 <!-- =========================
@@ -2113,6 +2430,7 @@ textarea.form-control {
 </div>
 
 
+
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="fecharSidebar()"></div>
 
 <div class="modal" id="actionModal">
@@ -2137,9 +2455,11 @@ textarea.form-control {
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 
+
 <!-- FIREBASE SDKS -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
 
 
 <script>
@@ -2179,6 +2499,7 @@ const DEFAULT_CONFIG = {
     iniciais: "DO",
     estoqueCritico: 7,
     pesagemAtrasada: 60,
+    gmdMeta: null,
     mesSelecionado: "all"
 };
 
@@ -2283,7 +2604,7 @@ function mesesEntre(inicio, fim) {
 
 function numero(value) {
     if (typeof value === "number") return value;
-    const normalized = String(value ?? "").trim().replace(/\./g,"").replace(",",".");
+    const normalized = String(value ?? "").trim().replace(/./g,"").replace(",",".");
     return Number(normalized) || 0;
 }
 
@@ -2319,6 +2640,198 @@ function normalizarTipo(value) {
     return v === "receita" ? "Receita" : "Despesa";
 }
 
+function normalizarChaveTexto(value) {
+    return String(value ?? "")
+        .trim()
+        .toLocaleLowerCase("pt-BR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+}
+
+function mesmoBrincoCategoria(animal, brinco, categoria) {
+    return normalizarChaveTexto(animal?.brinco) === normalizarChaveTexto(brinco)
+        && normalizarChaveTexto(animal?.categoria) === normalizarChaveTexto(categoria);
+}
+
+function animaisComBrinco(brinco) {
+    return rebanhoGlobal.filter(a =>
+        normalizarChaveTexto(a.brinco) === normalizarChaveTexto(brinco)
+    );
+}
+
+function encontrarAnimalPorBrincoCategoria(brinco, categoria="") {
+    const candidatos = animaisComBrinco(brinco);
+    if (!candidatos.length) return null;
+
+    if (categoria) {
+        return candidatos.find(a => mesmoBrincoCategoria(a, brinco, categoria)) || null;
+    }
+
+    // Sem categoria só é seguro resolver se o brinco for único.
+    return candidatos.length === 1 ? candidatos[0] : null;
+}
+
+function pesagemPertenceAoAnimal(pesagem, animal) {
+    if (!pesagem || !animal) return false;
+
+    if (pesagem.animalId) {
+        return String(pesagem.animalId) === String(animal.id);
+    }
+
+    if (normalizarChaveTexto(pesagem.brinco) !== normalizarChaveTexto(animal.brinco)) {
+        return false;
+    }
+
+    if (pesagem.categoria) {
+        return normalizarChaveTexto(pesagem.categoria) === normalizarChaveTexto(animal.categoria);
+    }
+
+    // Compatibilidade com pesagens antigas sem animalId/categoria:
+    // só associamos automaticamente quando aquele brinco é único no rebanho.
+    return animaisComBrinco(animal.brinco).length === 1;
+}
+
+function pesagensDoAnimal(animal) {
+    return pesagensGlobal.filter(p => pesagemPertenceAoAnimal(p, animal));
+}
+
+function categoriaDaPesagem(pesagem) {
+    if (pesagem?.categoria) return pesagem.categoria;
+    if (pesagem?.animalId) {
+        return rebanhoGlobal.find(a => String(a.id) === String(pesagem.animalId))?.categoria || "---";
+    }
+    const animal = encontrarAnimalPorBrincoCategoria(pesagem?.brinco || "");
+    return animal?.categoria || "---";
+}
+
+function normalizarCabecalhoPlanilha(value) {
+    return normalizarChaveTexto(value)
+        .replace(/[^a-z0-9]/g, "");
+}
+
+function mapearLinhaPlanilha(row) {
+    const out = {};
+    Object.entries(row || {}).forEach(([k,v]) => {
+        out[normalizarCabecalhoPlanilha(k)] = v;
+    });
+    return out;
+}
+
+function valorPlanilha(row, aliases) {
+    const mapa = mapearLinhaPlanilha(row);
+    for (const alias of aliases) {
+        const chave = normalizarCabecalhoPlanilha(alias);
+        if (Object.prototype.hasOwnProperty.call(mapa, chave) && mapa[chave] !== "") {
+            return mapa[chave];
+        }
+    }
+    return "";
+}
+
+function dataPlanilhaISO(value) {
+    if (!value && value !== 0) return "";
+
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        const local = new Date(value.getTime() - value.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0,10);
+    }
+
+    if (typeof value === "number" && Number.isFinite(value)) {
+        const d = new Date(Date.UTC(1899, 11, 30) + Math.round(value) * 86400000);
+        return d.toISOString().slice(0,10);
+    }
+
+    const texto = String(value).trim();
+    const normalizada = normalizarDataISO(texto);
+    if (normalizada) return normalizada;
+
+    const match = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+    if (match) {
+        return `${match[3]}-${String(match[2]).padStart(2,"0")}-${String(match[1]).padStart(2,"0")}`;
+    }
+
+    return "";
+}
+
+function numeroPlanilha(value) {
+    if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
+    const texto = String(value ?? "").trim();
+    if (!texto) return NaN;
+
+    // Aceita 1.234,56 e 1234.56.
+    let normalizado = texto.replace(/\s/g, "");
+    if (normalizado.includes(",")) {
+        normalizado = normalizado.replace(/\./g, "").replace(",", ".");
+    }
+    const n = Number(normalizado);
+    return Number.isFinite(n) ? n : NaN;
+}
+
+function parseCsvBasico(texto) {
+    const linhas = String(texto || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim() !== "");
+    if (!linhas.length) return [];
+
+    const separador = (linhas[0].match(/;/g) || []).length >= (linhas[0].match(/,/g) || []).length ? ";" : ",";
+
+    const quebrar = linha => {
+        const valores = [];
+        let atual = "";
+        let aspas = false;
+        for (let i=0; i<linha.length; i++) {
+            const ch = linha[i];
+            if (ch === '"') {
+                if (aspas && linha[i+1] === '"') { atual += '"'; i++; }
+                else aspas = !aspas;
+            } else if (ch === separador && !aspas) {
+                valores.push(atual);
+                atual = "";
+            } else {
+                atual += ch;
+            }
+        }
+        valores.push(atual);
+        return valores;
+    };
+
+    const headers = quebrar(linhas[0]).map(h => h.trim());
+    return linhas.slice(1).map(linha => {
+        const vals = quebrar(linha);
+        const obj = {};
+        headers.forEach((h,i) => obj[h] = vals[i] ?? "");
+        return obj;
+    });
+}
+
+async function lerArquivoPlanilha(file) {
+    if (!file) throw new Error("Selecione uma planilha para importar.");
+    const nome = String(file.name || "").toLowerCase();
+
+    if (nome.endsWith(".csv") && !window.XLSX) {
+        return parseCsvBasico(await file.text());
+    }
+
+    if (!window.XLSX) {
+        throw new Error("A biblioteca de planilhas não carregou. Use CSV ou atualize a página com internet.");
+    }
+
+    let workbook;
+    if (nome.endsWith(".csv")) {
+        workbook = XLSX.read(await file.text(), { type:"string", cellDates:true });
+    } else {
+        workbook = XLSX.read(await file.arrayBuffer(), { type:"array", cellDates:true });
+    }
+
+    const primeiraAba = workbook.SheetNames[0];
+    if (!primeiraAba) throw new Error("A planilha não possui nenhuma aba.");
+
+    return XLSX.utils.sheet_to_json(workbook.Sheets[primeiraAba], {
+        defval:"",
+        raw:true,
+        dateNF:"yyyy-mm-dd"
+    });
+}
+
 function diasEntre(dataInicial, dataFinal = hojeISO()) {
     if (!dataInicial) return 0;
     const a = new Date(String(dataInicial).slice(0,10) + "T12:00:00");
@@ -2326,6 +2839,7 @@ function diasEntre(dataInicial, dataFinal = hojeISO()) {
     if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
     return Math.max(0, Math.floor((b-a)/86400000));
 }
+
 
 
 function dataFirestoreParaDate(value) {
@@ -2497,6 +3011,7 @@ function configRef() {
 }
 
 
+
 function auditoriaRef() {
     if (!db) throw new Error("Firestore ainda não inicializado.");
     return db.collection("fazenda_sao_francisco").doc("auditoria").collection("eventos");
@@ -2572,6 +3087,7 @@ async function excluirLogicamenteComAuditoria(tipo, id, antes=null) {
 }
 
 
+
 /* -------------------------
    MIGRAÇÃO DE VERSÕES ANTERIORES
 ------------------------- */
@@ -2624,7 +3140,7 @@ function hashTexto(texto) {
 }
 
 function chaveNegocio(tipo, item) {
-    if (tipo === "rebanho") return `brinco|${item.brinco || ""}`.toLowerCase();
+    if (tipo === "rebanho") return `brinco|${item.brinco || ""}|categoria|${item.categoria || ""}`.toLowerCase();
     if (tipo === "financeiro") return `${item.data || ""}|${item.descricao || ""}|${item.categoria || ""}|${item.tipo || ""}|${numero(item.valor)}`.toLowerCase();
     if (tipo === "vendas") return `${item.data || ""}|${item.lote || ""}|${numero(item.animais)}|${numero(item.pesoTotal)}|${numero(item.valor)}`.toLowerCase();
     if (tipo === "pesagens") return `${item.data || ""}|${item.brinco || ""}|${numero(item.pesoAnterior)}|${numero(item.pesoAtual)}`.toLowerCase();
@@ -2738,6 +3254,7 @@ async function migrarDadosLegadosParaFirebase() {
         toast(`${totalMigrado} registro(s) antigo(s) foram migrados para o Firebase.`);
     }
 }
+
 
 
 async function limparRegistrosDemonstracaoMigrados() {
@@ -3052,6 +3569,8 @@ function fecharSidebar() {
 ------------------------- */
 
 function abrirModalAcao(titulo, subtitulo, corpoHtml, submitText, handler) {
+    const modalBox = document.querySelector("#actionModal .modal-box");
+    if (modalBox) modalBox.style.width = "720px";
     document.getElementById("actionModalTitle").textContent = titulo;
     document.getElementById("actionModalSub").textContent = subtitulo || "";
     document.getElementById("actionModalBody").innerHTML = corpoHtml;
@@ -3062,6 +3581,8 @@ function abrirModalAcao(titulo, subtitulo, corpoHtml, submitText, handler) {
 
 function fecharModalAcao() {
     document.getElementById("actionModal")?.classList.remove("show");
+    const modalBox = document.querySelector("#actionModal .modal-box");
+    if (modalBox) modalBox.style.width = "720px";
     actionSubmitHandler = null;
 }
 
@@ -3084,6 +3605,576 @@ document.getElementById("actionModal")?.addEventListener("click", e => {
     if (e.target === e.currentTarget) fecharModalAcao();
 });
 
+
+/* -------------------------
+   PREENCHIMENTO EM MASSA
+------------------------- */
+
+function opcoesCategoriasMassa() {
+    const base = ["Garrote","Novilha","Bezerro","Vaca","Touro"];
+    const existentes = rebanhoGlobal.map(a => String(a.categoria || "").trim()).filter(Boolean);
+    return [...new Set([...base, ...existentes])].sort((a,b) => a.localeCompare(b, "pt-BR"));
+}
+
+function opcoesLotesMassa() {
+    return [...new Set(rebanhoGlobal.map(a => String(a.lote || "").trim()).filter(Boolean))]
+        .sort((a,b) => a.localeCompare(b, "pt-BR"));
+}
+
+function criarLinhaMassaRebanho(valores={}) {
+    const categorias = opcoesCategoriasMassa();
+    const lotes = opcoesLotesMassa();
+    const tr = document.createElement("tr");
+    tr.className = "bulk-entry-row";
+    tr.innerHTML = `
+        <td class="bulk-row-number"></td>
+        <td><input class="form-control bulk-brinco" data-campo="brinco" value="${escapeHtml(valores.brinco || "")}" placeholder="Ex.: 102"></td>
+        <td>
+            <input class="form-control bulk-categoria" data-campo="categoria" list="bulkCategoriasDatalist" value="${escapeHtml(valores.categoria || "")}" placeholder="Categoria">
+        </td>
+        <td>
+            <input class="form-control bulk-lote" data-campo="lote" list="bulkLotesDatalist" value="${escapeHtml(valores.lote || "")}" placeholder="Lote">
+        </td>
+        <td><input class="form-control bulk-date" data-campo="dataEntrada" type="date" value="${escapeHtml(valores.dataEntrada || hojeISO())}"></td>
+        <td><input class="form-control bulk-peso" data-campo="pesoInicial" type="number" min="0" step="0.1" value="${escapeHtml(valores.pesoInicial ?? "")}" placeholder="kg"></td>
+        <td><input class="form-control bulk-peso" data-campo="pesoAtual" type="number" min="0" step="0.1" value="${escapeHtml(valores.pesoAtual ?? "")}" placeholder="kg"></td>
+        <td>
+            <select class="form-control" data-campo="status">
+                <option value="Bom" ${String(valores.status || "Bom") === "Bom" ? "selected" : ""}>Bom</option>
+                <option value="Atenção" ${String(valores.status || "") === "Atenção" ? "selected" : ""}>Atenção</option>
+            </select>
+        </td>
+        <td><button type="button" class="bulk-remove-btn" title="Remover linha" onclick="removerLinhaMassa(this)">×</button></td>
+    `;
+    return tr;
+}
+
+function criarLinhaMassaPesagens(valores={}) {
+    const tr = document.createElement("tr");
+    tr.className = "bulk-entry-row";
+    const options = rebanhoGlobal.map(a => `
+        <option value="${escapeHtml(a.id)}" ${String(valores.animalId || "") === String(a.id) ? "selected" : ""}>
+            #${escapeHtml(a.brinco)} • ${escapeHtml(a.categoria || "Sem categoria")} • ${escapeHtml(a.lote || "Sem lote")}
+        </option>`).join("");
+
+    tr.innerHTML = `
+        <td class="bulk-row-number"></td>
+        <td>
+            <select class="form-control bulk-animal" data-campo="animalId">
+                <option value="">Selecione o animal</option>
+                ${options}
+            </select>
+        </td>
+        <td><input class="form-control bulk-date" data-campo="data" type="date" value="${escapeHtml(valores.data || hojeISO())}"></td>
+        <td><input class="form-control bulk-peso" data-campo="pesoAtual" type="number" min="0" step="0.1" value="${escapeHtml(valores.pesoAtual ?? "")}" placeholder="kg" oninput="atualizarPreviewPesoMassa(this)"></td>
+        <td><div class="bulk-weight-preview">—</div></td>
+        <td><button type="button" class="bulk-remove-btn" title="Remover linha" onclick="removerLinhaMassa(this)">×</button></td>
+    `;
+    return tr;
+}
+
+function renumerarLinhasMassa() {
+    document.querySelectorAll("#bulkEntryBody .bulk-entry-row").forEach((tr, idx) => {
+        const n = tr.querySelector(".bulk-row-number");
+        if (n) n.textContent = idx + 1;
+    });
+    atualizarResumoMassa();
+}
+
+function adicionarLinhasMassa(qtd=1) {
+    const body = document.getElementById("bulkEntryBody");
+    if (!body) return;
+    const tipo = body.dataset.tipo;
+    for (let i=0; i<qtd; i++) {
+        body.appendChild(tipo === "rebanho" ? criarLinhaMassaRebanho() : criarLinhaMassaPesagens());
+    }
+    renumerarLinhasMassa();
+}
+
+function removerLinhaMassa(botao) {
+    const body = document.getElementById("bulkEntryBody");
+    if (!body) return;
+    const linhas = body.querySelectorAll(".bulk-entry-row");
+    if (linhas.length <= 1) {
+        linhas[0]?.querySelectorAll("input").forEach(i => {
+            if (i.type === "date") i.value = hojeISO(); else i.value = "";
+        });
+        linhas[0]?.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
+    } else {
+        botao.closest("tr")?.remove();
+    }
+    renumerarLinhasMassa();
+}
+
+function limparLinhasMassa() {
+    const body = document.getElementById("bulkEntryBody");
+    if (!body) return;
+    body.innerHTML = "";
+    adicionarLinhasMassa(8);
+}
+
+function linhaMassaTemConteudo(tr, tipo) {
+    if (tipo === "rebanho") {
+        return ["brinco","categoria","lote","pesoInicial","pesoAtual"].some(c => String(tr.querySelector(`[data-campo="${c}"]`)?.value || "").trim() !== "");
+    }
+    return String(tr.querySelector('[data-campo="animalId"]')?.value || "").trim() !== "" ||
+           String(tr.querySelector('[data-campo="pesoAtual"]')?.value || "").trim() !== "";
+}
+
+function atualizarResumoMassa() {
+    const body = document.getElementById("bulkEntryBody");
+    const resumo = document.getElementById("bulkEntrySummary");
+    if (!body || !resumo) return;
+    const tipo = body.dataset.tipo;
+    const linhas = [...body.querySelectorAll(".bulk-entry-row")];
+    const preenchidas = linhas.filter(tr => linhaMassaTemConteudo(tr, tipo)).length;
+    resumo.textContent = `${preenchidas} linha${preenchidas === 1 ? "" : "s"} preenchida${preenchidas === 1 ? "" : "s"} • ${linhas.length} linha${linhas.length === 1 ? "" : "s"} disponível${linhas.length === 1 ? "" : "is"}`;
+}
+
+function atualizarPreviewPesoMassa(input) {
+    const preview = input.closest("tr")?.querySelector(".bulk-weight-preview");
+    if (!preview) return;
+    const kg = numero(input.value);
+    if (!input.value || kg < 0) {
+        preview.textContent = "—";
+        return;
+    }
+    preview.innerHTML = `@15: <strong>${arroba15(kg).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong><br>@30: <strong>${arroba30(kg).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>`;
+    atualizarResumoMassa();
+}
+
+function coletarLinhasMassaRebanho() {
+    const linhas = [...document.querySelectorAll("#bulkEntryBody .bulk-entry-row")];
+    return linhas
+        .filter(tr => linhaMassaTemConteudo(tr, "rebanho"))
+        .map(tr => ({
+            "Brinco": tr.querySelector('[data-campo="brinco"]')?.value || "",
+            "Categoria": tr.querySelector('[data-campo="categoria"]')?.value || "",
+            "Lote": tr.querySelector('[data-campo="lote"]')?.value || "",
+            "Data Entrada": tr.querySelector('[data-campo="dataEntrada"]')?.value || "",
+            "Peso Inicial": tr.querySelector('[data-campo="pesoInicial"]')?.value || "",
+            "Peso Atual": tr.querySelector('[data-campo="pesoAtual"]')?.value || "",
+            "Status": tr.querySelector('[data-campo="status"]')?.value || "Bom"
+        }));
+}
+
+function coletarLinhasMassaPesagens() {
+    const linhas = [...document.querySelectorAll("#bulkEntryBody .bulk-entry-row")];
+    return linhas
+        .filter(tr => linhaMassaTemConteudo(tr, "pesagens"))
+        .map(tr => {
+            const animalId = tr.querySelector('[data-campo="animalId"]')?.value || "";
+            const animal = rebanhoGlobal.find(a => String(a.id) === String(animalId));
+            return {
+                "Brinco": animal?.brinco || "",
+                "Categoria": animal?.categoria || "",
+                "Data": tr.querySelector('[data-campo="data"]')?.value || "",
+                "Peso Atual": tr.querySelector('[data-campo="pesoAtual"]')?.value || ""
+            };
+        });
+}
+
+function abrirPreenchimentoMassa(tipo) {
+    const rebanho = tipo === "rebanho";
+    if (!rebanho && !rebanhoGlobal.length) {
+        toast("Cadastre animais antes de lançar pesagens em massa.", "warning");
+        return;
+    }
+
+    const categorias = opcoesCategoriasMassa();
+    const lotes = opcoesLotesMassa();
+
+    const cabecalho = rebanho
+        ? `<tr><th>#</th><th>Brinco *</th><th>Categoria *</th><th>Lote</th><th>Entrada *</th><th>Peso inicial *</th><th>Peso atual *</th><th>Status</th><th></th></tr>`
+        : `<tr><th>#</th><th>Animal *</th><th>Data *</th><th>Peso atual (kg) *</th><th>@15 / @30</th><th></th></tr>`;
+
+    abrirModalAcao(
+        rebanho ? "Preencher rebanho em massa" : "Preencher pesagens em massa",
+        rebanho
+            ? "Preencha vários animais na mesma tela e salve todos de uma vez."
+            : "Preencha várias pesagens na mesma tela; peso anterior, ganho e GMD serão calculados automaticamente.",
+        `
+        <div class="bulk-hint">
+            ${rebanho
+                ? "Use uma linha por animal. O mesmo número de brinco pode existir em categorias diferentes. Linhas totalmente vazias são ignoradas."
+                : "Use uma linha por pesagem. Selecione o animal correto e informe data e peso atual. Linhas vazias são ignoradas."}
+        </div>
+        <datalist id="bulkCategoriasDatalist">${categorias.map(c => `<option value="${escapeHtml(c)}">`).join("")}</datalist>
+        <datalist id="bulkLotesDatalist">${lotes.map(l => `<option value="${escapeHtml(l)}">`).join("")}</datalist>
+        <div class="bulk-entry-wrap">
+            <div class="bulk-entry-toolbar">
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    <button type="button" class="secondary-btn" onclick="adicionarLinhasMassa(1)">+ 1 linha</button>
+                    <button type="button" class="secondary-btn" onclick="adicionarLinhasMassa(5)">+ 5 linhas</button>
+                    <button type="button" class="ghost-btn" onclick="limparLinhasMassa()">Limpar</button>
+                </div>
+                <small>Preencha primeiro e clique em “Salvar tudo” somente no final.</small>
+            </div>
+            <div class="bulk-entry-table-wrap">
+                <table class="bulk-entry-table">
+                    <thead>${cabecalho}</thead>
+                    <tbody id="bulkEntryBody" data-tipo="${tipo}"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="bulk-summary" id="bulkEntrySummary">0 linhas preenchidas</div>`,
+        "Salvar tudo",
+        async () => {
+            const linhas = rebanho ? coletarLinhasMassaRebanho() : coletarLinhasMassaPesagens();
+            if (!linhas.length) throw new Error("Preencha pelo menos uma linha antes de salvar.");
+
+            const resultado = rebanho
+                ? await importarRebanhoPlanilha(linhas, "preenchimento_em_massa")
+                : await importarPesagensPlanilha(linhas, "preenchimento_em_massa");
+
+            fecharModalAcao();
+            toast(resultado.replaceAll("importado(s)", "salvo(s)"), "success");
+        }
+    );
+
+    const modalBox = document.querySelector("#actionModal .modal-box");
+    if (modalBox) modalBox.style.width = rebanho ? "1180px" : "920px";
+
+    adicionarLinhasMassa(8);
+
+    document.getElementById("bulkEntryBody")?.addEventListener("input", atualizarResumoMassa);
+    document.getElementById("bulkEntryBody")?.addEventListener("change", atualizarResumoMassa);
+}
+
+/* -------------------------
+   IMPORTAÇÃO EM MASSA
+------------------------- */
+
+function baixarModeloImportacao(tipo) {
+    let cabecalho;
+    let nome;
+
+    if (tipo === "rebanho") {
+        cabecalho = ["Brinco","Categoria","Lote","Data Entrada","Peso Inicial","Peso Atual","Status"];
+        nome = "modelo_rebanho.csv";
+    } else {
+        cabecalho = ["Brinco","Categoria","Data","Peso Atual"];
+        nome = "modelo_pesagens.csv";
+    }
+
+    baixarArquivo(nome, cabecalho.map(csvCell).join(";"));
+}
+
+function abrirImportacaoPlanilha(tipo) {
+    const rebanho = tipo === "rebanho";
+    const titulo = rebanho ? "Importar rebanho em massa" : "Importar pesagens em massa";
+    const descricao = rebanho
+        ? "Importe animais e pesos a partir de XLSX, XLS ou CSV. Brincos iguais são permitidos em categorias diferentes."
+        : "Importe pesagens a partir de XLSX, XLS ou CSV. Quando um brinco existir em mais de uma categoria, informe a categoria na planilha.";
+
+    const colunas = rebanho
+        ? "Brinco, Categoria, Lote, Data Entrada, Peso Inicial, Peso Atual e Status (opcional)."
+        : "Brinco, Categoria, Data e Peso Atual.";
+
+    abrirModalAcao(
+        titulo,
+        descricao,
+        `
+        <div class="form-grid">
+            <div class="form-group full">
+                <label>Arquivo *</label>
+                <input class="form-control" type="file" name="arquivo" accept=".xlsx,.xls,.csv" required>
+            </div>
+            <div class="form-group full">
+                <div class="alert success">
+                    <div>📋</div>
+                    <div>
+                        <strong>Colunas esperadas</strong>
+                        <p>${escapeHtml(colunas)}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions" style="justify-content:flex-start;margin-top:12px;">
+            <button class="secondary-btn" type="button" onclick="baixarModeloImportacao('${tipo}')">⬇ Baixar modelo CSV</button>
+        </div>`,
+        "Importar dados",
+        async form => {
+            const input = form.querySelector('input[name="arquivo"]');
+            const arquivo = input?.files?.[0];
+            if (!arquivo) throw new Error("Selecione a planilha.");
+
+            const linhas = await lerArquivoPlanilha(arquivo);
+            if (!linhas.length) throw new Error("A planilha não possui linhas de dados.");
+
+            const resultado = rebanho
+                ? await importarRebanhoPlanilha(linhas, arquivo.name)
+                : await importarPesagensPlanilha(linhas, arquivo.name);
+
+            fecharModalAcao();
+            toast(resultado, "success");
+        }
+    );
+}
+
+async function importarRebanhoPlanilha(linhas, arquivoOrigem="") {
+    if (!db) throw new Error("Firebase não inicializado.");
+
+    const erros = [];
+    const validos = [];
+    const chavesArquivo = new Set();
+    let ignorados = 0;
+
+    linhas.forEach((row, index) => {
+        const numeroLinha = index + 2;
+        const brinco = String(valorPlanilha(row, ["Brinco","Identificação","Identificacao","Número","Numero"])).trim();
+        const categoria = String(valorPlanilha(row, ["Categoria","Tipo","Classe"])).trim();
+        const lote = String(valorPlanilha(row, ["Lote","Grupo"])).trim() || "Sem lote";
+        const dataEntrada = dataPlanilhaISO(valorPlanilha(row, ["Data Entrada","Data de Entrada","Entrada"]));
+
+        const pesoGenerico = valorPlanilha(row, ["Peso","Peso kg"]);
+        const pesoInicialRaw = valorPlanilha(row, ["Peso Inicial","Peso de Entrada","Peso Entrada"]);
+        const pesoAtualRaw = valorPlanilha(row, ["Peso Atual","Peso Atual kg"]);
+
+        const pesoInicial = numeroPlanilha(pesoInicialRaw !== "" ? pesoInicialRaw : pesoGenerico);
+        const pesoAtual = numeroPlanilha(pesoAtualRaw !== "" ? pesoAtualRaw : (pesoGenerico !== "" ? pesoGenerico : pesoInicial));
+        const status = String(valorPlanilha(row, ["Status","Situação","Situacao"])).trim() || "Bom";
+
+        if (!brinco) erros.push(`Linha ${numeroLinha}: Brinco não informado.`);
+        if (!categoria) erros.push(`Linha ${numeroLinha}: Categoria não informada.`);
+        if (!dataEntrada) erros.push(`Linha ${numeroLinha}: Data de entrada inválida ou não informada.`);
+        if (!Number.isFinite(pesoInicial) || pesoInicial < 0) erros.push(`Linha ${numeroLinha}: Peso inicial inválido.`);
+        if (!Number.isFinite(pesoAtual) || pesoAtual < 0) erros.push(`Linha ${numeroLinha}: Peso atual inválido.`);
+
+        if (!brinco || !categoria || !dataEntrada || !Number.isFinite(pesoInicial) || !Number.isFinite(pesoAtual)) return;
+
+        const chave = `${normalizarChaveTexto(brinco)}|${normalizarChaveTexto(categoria)}`;
+        if (chavesArquivo.has(chave) || rebanhoGlobal.some(a => mesmoBrincoCategoria(a, brinco, categoria))) {
+            ignorados++;
+            return;
+        }
+
+        chavesArquivo.add(chave);
+        validos.push({
+            brinco,
+            categoria,
+            lote,
+            dataEntrada,
+            pesoInicial,
+            peso:pesoAtual,
+            gmd:0,
+            status,
+            importadoPlanilha:arquivoOrigem !== "preenchimento_em_massa",
+            preenchimentoEmMassa:arquivoOrigem === "preenchimento_em_massa",
+            origemImportacao:arquivoOrigem === "preenchimento_em_massa" ? "manual_em_massa" : "planilha",
+            arquivoOrigem
+        });
+    });
+
+    if (erros.length) {
+        throw new Error(`A importação foi cancelada. Corrija a planilha:\n${erros.slice(0,10).join("\n")}${erros.length > 10 ? `\n... e mais ${erros.length-10} erro(s).` : ""}`);
+    }
+
+    for (let i=0; i<validos.length; i+=200) {
+        const grupo = validos.slice(i, i+200);
+        const batch = db.batch();
+
+        grupo.forEach(payload => {
+            const ref = collectionRef("rebanho").doc();
+            batch.set(ref, stampCreate(payload));
+            adicionarAuditoriaAoBatch(batch, "rebanho", payload.preenchimentoEmMassa ? "CADASTRAR_EM_MASSA" : "IMPORTAR_PLANILHA", ref.id, null, payload);
+        });
+
+        await batch.commit();
+    }
+
+    const acao = arquivoOrigem === "preenchimento_em_massa" ? "salvo(s)" : "importado(s)";
+    return `${validos.length} animal(is) ${acao} no Firebase${ignorados ? ` • ${ignorados} duplicado(s) ignorado(s)` : ""}.`;
+}
+
+function resolverAnimalImportacaoPesagem(brinco, categoria, numeroLinha, erros) {
+    const candidatos = animaisComBrinco(brinco);
+    if (!candidatos.length) {
+        erros.push(`Linha ${numeroLinha}: animal #${brinco} não encontrado no rebanho.`);
+        return null;
+    }
+
+    if (categoria) {
+        const animal = candidatos.find(a => mesmoBrincoCategoria(a, brinco, categoria));
+        if (!animal) {
+            erros.push(`Linha ${numeroLinha}: animal #${brinco} não encontrado na categoria "${categoria}".`);
+            return null;
+        }
+        return animal;
+    }
+
+    if (candidatos.length > 1) {
+        erros.push(`Linha ${numeroLinha}: o brinco #${brinco} existe em mais de uma categoria. Informe a Categoria.`);
+        return null;
+    }
+
+    return candidatos[0];
+}
+
+async function importarPesagensPlanilha(linhas, arquivoOrigem="") {
+    if (!db) throw new Error("Firebase não inicializado.");
+
+    const erros = [];
+    const novas = [];
+    const chavesArquivo = new Set();
+    let ignorados = 0;
+
+    linhas.forEach((row, index) => {
+        const numeroLinha = index + 2;
+        const brinco = String(valorPlanilha(row, ["Brinco","Identificação","Identificacao","Número","Numero"])).trim();
+        const categoria = String(valorPlanilha(row, ["Categoria","Tipo","Classe"])).trim();
+        const data = dataPlanilhaISO(valorPlanilha(row, ["Data","Data Pesagem","Data da Pesagem","Pesagem"]));
+        const pesoAtual = numeroPlanilha(valorPlanilha(row, ["Peso Atual","Peso","Peso kg"]));
+
+        if (!brinco) erros.push(`Linha ${numeroLinha}: Brinco não informado.`);
+        if (!data) erros.push(`Linha ${numeroLinha}: Data da pesagem inválida ou não informada.`);
+        if (!Number.isFinite(pesoAtual) || pesoAtual < 0) erros.push(`Linha ${numeroLinha}: Peso atual inválido.`);
+        if (!brinco || !data || !Number.isFinite(pesoAtual) || pesoAtual < 0) return;
+
+        const animal = resolverAnimalImportacaoPesagem(brinco, categoria, numeroLinha, erros);
+        if (!animal) return;
+
+        const entrada = normalizarDataISO(animal.dataEntrada);
+        if (entrada && data < entrada) {
+            erros.push(`Linha ${numeroLinha}: a pesagem de #${brinco} é anterior à entrada do animal (${formatarData(entrada)}).`);
+            return;
+        }
+
+        const chave = `${animal.id}|${data}|${pesoAtual}`;
+        const jaExiste = pesagensDoAnimal(animal).some(p =>
+            normalizarDataISO(p.data) === data && Math.abs(numero(p.pesoAtual) - pesoAtual) < 0.0001
+        );
+
+        if (chavesArquivo.has(chave) || jaExiste) {
+            ignorados++;
+            return;
+        }
+
+        chavesArquivo.add(chave);
+        novas.push({ animal, data, pesoAtual, numeroLinha });
+    });
+
+    if (erros.length) {
+        throw new Error(`A importação foi cancelada. Corrija a planilha:\n${erros.slice(0,10).join("\n")}${erros.length > 10 ? `\n... e mais ${erros.length-10} erro(s).` : ""}`);
+    }
+
+    const porAnimal = new Map();
+    novas.forEach(item => {
+        if (!porAnimal.has(item.animal.id)) porAnimal.set(item.animal.id, { animal:item.animal, novas:[] });
+        porAnimal.get(item.animal.id).novas.push(item);
+    });
+
+    let totalNovas = 0;
+
+    for (const { animal, novas:novasAnimal } of porAnimal.values()) {
+        const existentes = pesagensDoAnimal(animal).map(p => ({
+            ...p,
+            _nova:false,
+            _ref:collectionRef("pesagens").doc(p.id)
+        }));
+
+        const importadas = novasAnimal.map((item, idx) => ({
+            id:null,
+            animalId:animal.id,
+            brinco:animal.brinco,
+            categoria:animal.categoria,
+            lote:animal.lote,
+            data:item.data,
+            pesoAtual:item.pesoAtual,
+            importadoPlanilha:true,
+            arquivoOrigem,
+            _nova:true,
+            _ordem:idx,
+            _ref:collectionRef("pesagens").doc()
+        }));
+
+        const historico = [...existentes, ...importadas]
+            .sort((a,b) => {
+                const cmp = String(a.data).localeCompare(String(b.data));
+                if (cmp !== 0) return cmp;
+                if (a._nova !== b._nova) return a._nova ? 1 : -1;
+                return numero(a._ordem) - numero(b._ordem);
+            });
+
+        let pesoAnterior = numero(animal.pesoInicial || historico[0]?.pesoAnterior || animal.peso);
+        let dataAnterior = normalizarDataISO(animal.dataEntrada) || historico[0]?.data || hojeISO();
+
+        const recalculados = historico.map(item => {
+            const pesoAtual = numero(item.pesoAtual);
+            const dias = Math.max(1, diasEntre(dataAnterior, item.data));
+            const ganho = pesoAtual - pesoAnterior;
+            const gmd = ganho / dias;
+
+            const resultado = {
+                ...item,
+                animalId:animal.id,
+                brinco:animal.brinco,
+                categoria:animal.categoria,
+                lote:item.lote || animal.lote,
+                pesoAnterior,
+                ganho,
+                gmd
+            };
+
+            pesoAnterior = pesoAtual;
+            dataAnterior = item.data;
+            return resultado;
+        });
+
+        for (let i=0; i<recalculados.length; i+=100) {
+            const grupo = recalculados.slice(i, i+100);
+            const batch = db.batch();
+
+            grupo.forEach(item => {
+                const payload = {
+                    animalId:item.animalId,
+                    brinco:item.brinco,
+                    categoria:item.categoria,
+                    lote:item.lote,
+                    data:item.data,
+                    pesoAnterior:item.pesoAnterior,
+                    pesoAtual:item.pesoAtual,
+                    ganho:item.ganho,
+                    gmd:item.gmd
+                };
+
+                if (item._nova) {
+                    const novoPayload = {
+                        ...payload,
+                        importadoPlanilha:arquivoOrigem !== "preenchimento_em_massa",
+                        preenchimentoEmMassa:arquivoOrigem === "preenchimento_em_massa",
+                        origemImportacao:arquivoOrigem === "preenchimento_em_massa" ? "manual_em_massa" : "planilha",
+                        arquivoOrigem
+                    };
+                    batch.set(item._ref, stampCreate(novoPayload));
+                    adicionarAuditoriaAoBatch(batch, "pesagens", novoPayload.preenchimentoEmMassa ? "CADASTRAR_EM_MASSA" : "IMPORTAR_PLANILHA", item._ref.id, null, novoPayload);
+                    totalNovas++;
+                } else {
+                    batch.update(item._ref, stampUpdate(payload));
+                    adicionarAuditoriaAoBatch(batch, "pesagens", "RECALCULAR_APOS_IMPORTACAO", item.id, item, { ...item, ...payload });
+                }
+            });
+
+            await batch.commit();
+        }
+
+        const ultima = recalculados[recalculados.length - 1];
+        if (ultima) {
+            const batchAnimal = db.batch();
+            const depois = { ...animal, peso:numero(ultima.pesoAtual), gmd:numero(ultima.gmd) };
+            batchAnimal.update(collectionRef("rebanho").doc(animal.id), stampUpdate({
+                peso:numero(ultima.pesoAtual),
+                gmd:numero(ultima.gmd)
+            }));
+            adicionarAuditoriaAoBatch(batchAnimal, "rebanho", "ATUALIZAR_POR_IMPORTACAO_PESAGENS", animal.id, animal, depois);
+            await batchAnimal.commit();
+        }
+    }
+
+    const acao = arquivoOrigem === "preenchimento_em_massa" ? "salva(s)" : "importada(s)";
+    return `${totalNovas} pesagem(ns) ${acao} no Firebase${ignorados ? ` • ${ignorados} duplicada(s) ignorada(s)` : ""}. GMD recalculado automaticamente.`;
+}
+
 /* -------------------------
    REBANHO
 ------------------------- */
@@ -3101,11 +4192,51 @@ function rebanhoFiltrado() {
     });
 }
 
+function atualizarKpisRebanhoFiltrado(dados = rebanhoFiltrado()) {
+    const total = dados.length;
+    const pesoMedio = total
+        ? dados.reduce((s,a) => s + numero(a.peso), 0) / total
+        : null;
+
+    const gmds = dados
+        .map(a => numero(a.gmd))
+        .filter(v => Number.isFinite(v) && v !== 0);
+    const gmdMedio = gmds.length
+        ? gmds.reduce((s,v) => s + v, 0) / gmds.length
+        : null;
+
+    const lotes = new Set(
+        dados.map(a => String(a.lote || "").trim()).filter(Boolean)
+    ).size;
+
+    const totalEl = document.getElementById("kpiRebanhoTotal");
+    if (totalEl) totalEl.textContent = total.toLocaleString("pt-BR");
+
+    const pesoEl = document.getElementById("kpiRebanhoPesoMedio");
+    if (pesoEl) {
+        pesoEl.innerHTML = pesoMedio === null
+            ? "Sem dados"
+            : `${Math.round(pesoMedio).toLocaleString("pt-BR")} kg
+               <span class="weight-conv">@15: ${arroba15(pesoMedio).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} • @30: ${arroba30(pesoMedio).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
+    }
+
+    const gmdEl = document.getElementById("kpiRebanhoGmdMedio");
+    if (gmdEl) {
+        gmdEl.textContent = gmdMedio === null
+            ? "Sem dados"
+            : `${gmdMedio.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg/dia`;
+    }
+
+    const lotesEl = document.getElementById("kpiRebanhoLotes");
+    if (lotesEl) lotesEl.textContent = lotes.toLocaleString("pt-BR");
+}
+
 function atualizarTabelaRebanhoNuvem() {
     const tbody = document.getElementById("tabelaRebanhoCorpo");
     if (!tbody) return;
 
     const dados = rebanhoFiltrado();
+    atualizarKpisRebanhoFiltrado(dados);
     if (!dados.length) {
         tbody.innerHTML = emptyRow(8, syncInicialConcluido ? "Nenhum animal cadastrado no Firebase." : "Carregando dados...");
         return;
@@ -3172,8 +4303,8 @@ function cadastrarAnimalNuvem() {
         async form => {
             if (!db) throw new Error("Firebase não inicializado.");
             const d = obterFormulario(form);
-            const duplicado = rebanhoGlobal.some(a => String(a.brinco) === String(d.brinco));
-            if (duplicado) throw new Error("Já existe um animal com este brinco.");
+            const duplicado = rebanhoGlobal.some(a => mesmoBrincoCategoria(a, d.brinco, d.categoria));
+            if (duplicado) throw new Error("Já existe um animal com este brinco nesta categoria.");
 
             await criarComAuditoria("rebanho", {
                 brinco:d.brinco.trim(),
@@ -3214,8 +4345,8 @@ function editarAnimal(id) {
         async form => {
             if (!db) throw new Error("Firebase não inicializado.");
             const d = obterFormulario(form);
-            const duplicado = rebanhoGlobal.some(a => String(a.id)!==String(id) && String(a.brinco)===String(d.brinco));
-            if (duplicado) throw new Error("Já existe outro animal com este brinco.");
+            const duplicado = rebanhoGlobal.some(a => String(a.id)!==String(id) && mesmoBrincoCategoria(a, d.brinco, d.categoria));
+            if (duplicado) throw new Error("Já existe outro animal com este brinco nesta categoria.");
 
             await atualizarComAuditoria("rebanho", id, {
                 brinco:d.brinco.trim(),
@@ -3240,8 +4371,26 @@ async function excluirAnimal(id) {
     if (!confirm(`Remover o animal #${animal.brinco} da operação? O histórico será preservado no Firebase.`)) return;
     if (!db) return toast("Firebase não inicializado.", "error");
 
-    const pesagens = await collectionRef("pesagens").where("brinco", "==", animal.brinco).get();
-    const docsPesagem = pesagens.docs.filter(doc => !doc.data().deletedAt);
+    const pesagensPorId = await collectionRef("pesagens").where("animalId", "==", id).get();
+    const refs = new Map();
+
+    pesagensPorId.docs
+        .filter(doc => !doc.data().deletedAt)
+        .forEach(doc => refs.set(doc.id, doc));
+
+    // Compatibilidade com registros antigos sem animalId: só associa quando
+    // a pesagem pode ser atribuída com segurança a este animal.
+    pesagensDoAnimal(animal)
+        .filter(p => !p.animalId)
+        .forEach(p => {
+            refs.set(p.id, {
+                id:p.id,
+                ref:collectionRef("pesagens").doc(p.id),
+                data:() => ({ ...p })
+            });
+        });
+
+    const docsPesagem = [...refs.values()];
 
     // Divide em lotes para respeitar o limite de 500 operações do batch.
     // Cada pesagem consome 2 writes: atualização + auditoria.
@@ -3315,14 +4464,13 @@ function limparFiltroRebanho() {
 ------------------------- */
 
 function openAnimal(id) {
-    const animal = rebanhoGlobal.find(a => String(a.id) === String(id)) || rebanhoGlobal[0];
+    const animal = rebanhoGlobal.find(a => String(a.id) === String(id));
     if (!animal) {
         toast("Animal não encontrado.", "error");
         return;
     }
 
-    const historico = pesagensGlobal
-        .filter(p => String(p.brinco) === String(animal.brinco))
+    const historico = pesagensDoAnimal(animal)
         .sort((a,b) => String(a.data).localeCompare(String(b.data)));
 
     const pesoInicial = numero(animal.pesoInicial || historico[0]?.pesoAnterior || animal.peso);
@@ -3408,7 +4556,7 @@ function atualizarTabelaPesagens() {
         .sort((a,b) => String(b.data).localeCompare(String(a.data)));
 
     if (!dados.length) {
-        tbody.innerHTML = emptyRow(8, "Nenhuma pesagem cadastrada para este período.");
+        tbody.innerHTML = emptyRow(9, "Nenhuma pesagem cadastrada para este período.");
         return;
     }
 
@@ -3418,11 +4566,12 @@ function atualizarTabelaPesagens() {
         <tr>
             <td>${formatarData(p.data)}</td>
             <td class="animal-id">#${escapeHtml(p.brinco || "---")}</td>
+            <td>${escapeHtml(categoriaDaPesagem(p))}</td>
             <td>${escapeHtml(p.lote || "---")}</td>
             <td>${pesoTriploHtml(p.pesoAnterior, true)}</td>
             <td>${pesoTriploHtml(p.pesoAtual, true)}</td>
             <td class="${ganho >= 0 ? "finance-positive" : "finance-negative"}">${ganho >= 0 ? "+" : ""}${ganho.toLocaleString("pt-BR")} kg</td>
-            <td class="${numero(p.gmd) >= 0 ? "finance-positive" : "finance-negative"}">${numero(p.gmd).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg</td>
+            <td class="${numero(p.gmd) >= 0 ? "finance-positive" : "finance-negative"}">${numero(p.gmd).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg/dia</td>
             <td><div class="table-actions">
                 <button class="action-btn edit" type="button" onclick="editarPesagem('${escapeHtml(p.id)}')">Editar</button>
                 <button class="action-btn delete" type="button" onclick="excluirPesagem('${escapeHtml(p.id)}')">Excluir</button>
@@ -3433,7 +4582,7 @@ function atualizarTabelaPesagens() {
 
 function abrirModalPesagem() {
     const options = rebanhoGlobal.map(a =>
-        `<option value="${escapeHtml(a.id)}">#${escapeHtml(a.brinco)} — ${escapeHtml(a.lote || "Sem lote")} (${numero(a.peso)} kg)</option>`
+        `<option value="${escapeHtml(a.id)}">#${escapeHtml(a.brinco)} — ${escapeHtml(a.categoria || "Sem categoria")} — ${escapeHtml(a.lote || "Sem lote")} (${numero(a.peso)} kg)</option>`
     ).join("");
 
     if (!rebanhoGlobal.length) {
@@ -3470,8 +4619,7 @@ function abrirModalPesagem() {
             const pesoAtual = numero(d.pesoAtual);
             const ganho = pesoAtual - pesoAnterior;
 
-            const anteriores = pesagensGlobal
-                .filter(p => String(p.brinco) === String(animal.brinco))
+            const anteriores = pesagensDoAnimal(animal)
                 .sort((a,b) => String(b.data).localeCompare(String(a.data)));
             const referenciaData = anteriores[0]?.data || animal.dataEntrada;
             const dias = Math.max(1, diasEntre(referenciaData, d.data));
@@ -3484,6 +4632,7 @@ function abrirModalPesagem() {
                 data:d.data,
                 animalId:animal.id,
                 brinco:animal.brinco,
+                categoria:animal.categoria,
                 lote:animal.lote,
                 pesoAnterior,
                 pesoAtual,
@@ -3519,7 +4668,7 @@ function editarPesagem(id) {
         `
         <div class="form-grid">
             <div class="form-group"><label>Data *</label><input class="form-control" type="date" name="data" value="${normalizarDataISO(p.data)}" required></div>
-            <div class="form-group"><label>Animal</label><input class="form-control" value="#${escapeHtml(p.brinco || "")}" disabled></div>
+            <div class="form-group"><label>Animal</label><input class="form-control" value="#${escapeHtml(p.brinco || "")} — ${escapeHtml(categoriaDaPesagem(p))}" disabled></div>
             <div class="form-group"><label>Peso anterior (kg) *</label><input class="form-control" type="number" step="0.1" name="pesoAnterior" value="${numero(p.pesoAnterior)}" required></div>
             <div class="form-group"><label>Peso atual (kg) *</label><input class="form-control" type="number" step="0.1" name="pesoAtual" value="${numero(p.pesoAtual)}" required></div>
             <div class="form-group full"><label>GMD (kg/dia)</label><input class="form-control" type="number" step="0.01" name="gmd" value="${numero(p.gmd)}"></div>
@@ -3534,20 +4683,34 @@ function editarPesagem(id) {
             const gmd = numero(d.gmd);
 
             const batch = db.batch();
-            const pesagemDepois = { ...p, data:d.data, pesoAnterior, pesoAtual, ganho, gmd };
+            const animalPesagem = p.animalId
+                ? rebanhoGlobal.find(a => String(a.id) === String(p.animalId))
+                : encontrarAnimalPorBrincoCategoria(p.brinco, p.categoria || "");
+
+            const pesagemDepois = {
+                ...p,
+                data:d.data,
+                pesoAnterior,
+                pesoAtual,
+                ganho,
+                gmd,
+                animalId:animalPesagem?.id || p.animalId || null,
+                categoria:animalPesagem?.categoria || p.categoria || ""
+            };
             batch.update(collectionRef("pesagens").doc(id), stampUpdate({
                 data:d.data,
                 pesoAnterior,
                 pesoAtual,
                 ganho,
-                gmd
+                gmd,
+                animalId:pesagemDepois.animalId,
+                categoria:pesagemDepois.categoria
             }));
             adicionarAuditoriaAoBatch(batch, "pesagens", "EDITAR", id, p, pesagemDepois);
 
-            const animal = rebanhoGlobal.find(a => String(a.brinco) === String(p.brinco));
+            const animal = animalPesagem;
             if (animal) {
-                const ultimas = pesagensGlobal
-                    .filter(x => String(x.brinco)===String(p.brinco))
+                const ultimas = pesagensDoAnimal(animal)
                     .sort((a,b)=>String(b.data).localeCompare(String(a.data)));
                 const maisRecenteId = ultimas[0]?.id;
 
@@ -3588,10 +4751,12 @@ async function excluirPesagem(id) {
     });
     adicionarAuditoriaAoBatch(batch, "pesagens", "EXCLUIR_LOGICO", id, p, null);
 
-    const animal = rebanhoGlobal.find(a => String(a.brinco) === String(p.brinco));
+    const animal = p.animalId
+        ? rebanhoGlobal.find(a => String(a.id) === String(p.animalId))
+        : encontrarAnimalPorBrincoCategoria(p.brinco, p.categoria || "");
     if (animal) {
-        const restantes = pesagensGlobal
-            .filter(x => String(x.brinco)===String(p.brinco) && String(x.id)!==String(id))
+        const restantes = pesagensDoAnimal(animal)
+            .filter(x => String(x.id)!==String(id))
             .sort((a,b)=>String(b.data).localeCompare(String(a.data)));
 
         if (restantes[0]) {
@@ -3675,6 +4840,7 @@ function renderizarEstoque() {
     panel.insertAdjacentHTML("beforeend", itensHtml);
     renderizarAlertasEstoque();
 }
+
 
 
 function renderizarEstoqueDashboard() {
@@ -4376,6 +5542,204 @@ async function excluirOperacao(id) {
 }
 
 /* -------------------------
+   DASHBOARD OPERACIONAL
+------------------------- */
+
+function ultimaPesagemDoAnimal(animal) {
+    return [...pesagensDoAnimal(animal)]
+        .sort((a,b) => String(b.data || "").localeCompare(String(a.data || "")))[0] || null;
+}
+
+function calcularIndicadoresOperacionais() {
+    const limiteDias = Math.max(1, numero(configGlobal.pesagemAtrasada) || 60);
+    const metaGmd = configGlobal.gmdMeta === null || configGlobal.gmdMeta === ""
+        ? null
+        : numero(configGlobal.gmdMeta);
+
+    const semPesagem = rebanhoGlobal.filter(animal => {
+        const ultima = ultimaPesagemDoAnimal(animal);
+        return diasEntre(ultima?.data || animal.dataEntrada) > limiteDias;
+    }).length;
+
+    const comGmd = rebanhoGlobal.filter(animal => {
+        const gmd = numero(animal.gmd);
+        return Number.isFinite(gmd) && gmd !== 0;
+    });
+
+    const gmdAbaixoMeta = metaGmd === null
+        ? null
+        : comGmd.filter(animal => numero(animal.gmd) < metaGmd).length;
+
+    const perdaPeso = rebanhoGlobal.filter(animal => {
+        const ultima = ultimaPesagemDoAnimal(animal);
+        if (!ultima) return false;
+        const ganho = ultima.ganho !== undefined
+            ? numero(ultima.ganho)
+            : numero(ultima.pesoAtual) - numero(ultima.pesoAnterior);
+        return ganho < 0;
+    }).length;
+
+    const lotes = new Map();
+    comGmd.forEach(animal => {
+        const lote = String(animal.lote || "Sem lote").trim() || "Sem lote";
+        if (!lotes.has(lote)) lotes.set(lote, []);
+        lotes.get(lote).push(numero(animal.gmd));
+    });
+
+    const mediasLote = [...lotes.entries()].map(([lote, valores]) => ({
+        lote,
+        media: valores.reduce((s,v) => s + v, 0) / valores.length,
+        animais: valores.length
+    })).sort((a,b) => b.media - a.media);
+
+    return {
+        limiteDias,
+        metaGmd,
+        semPesagem,
+        gmdAbaixoMeta,
+        perdaPeso,
+        melhorLote: mediasLote[0] || null,
+        piorLote: mediasLote.length ? mediasLote[mediasLote.length - 1] : null
+    };
+}
+
+function atualizarDashboardOperacional() {
+    const dados = calcularIndicadoresOperacionais();
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+
+    setText("opsSemPesagem", dados.semPesagem.toLocaleString("pt-BR"));
+    setText("opsSemPesagemSub", `Acima de ${dados.limiteDias} dia${dados.limiteDias === 1 ? "" : "s"} sem nova pesagem`);
+
+    if (dados.metaGmd === null) {
+        setText("opsGmdAbaixoMeta", "Meta não definida");
+        setText("opsGmdAbaixoMetaSub", "Defina a meta em Configurações");
+    } else {
+        setText("opsGmdAbaixoMeta", dados.gmdAbaixoMeta.toLocaleString("pt-BR"));
+        setText("opsGmdAbaixoMetaSub", `Meta atual: ${dados.metaGmd.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg/dia`);
+    }
+
+    setText("opsPerdaPeso", dados.perdaPeso.toLocaleString("pt-BR"));
+
+    if (dados.melhorLote) {
+        setText("opsMelhorLote", dados.melhorLote.lote);
+        setText("opsMelhorLoteSub", `${dados.melhorLote.media.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg/dia • ${dados.melhorLote.animais} animal${dados.melhorLote.animais === 1 ? "" : "is"}`);
+    } else {
+        setText("opsMelhorLote", "Sem dados");
+        setText("opsMelhorLoteSub", "Nenhum GMD disponível por lote");
+    }
+
+    if (dados.piorLote) {
+        setText("opsPiorLote", dados.piorLote.lote);
+        setText("opsPiorLoteSub", `${dados.piorLote.media.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})} kg/dia • ${dados.piorLote.animais} animal${dados.piorLote.animais === 1 ? "" : "is"}`);
+    } else {
+        setText("opsPiorLote", "Sem dados");
+        setText("opsPiorLoteSub", "Nenhum GMD disponível por lote");
+    }
+}
+
+/* -------------------------
+   BACKUP COMPLETO
+------------------------- */
+
+function serializarValorBackup(value) {
+    if (value === null || value === undefined) return value ?? null;
+    if (Array.isArray(value)) return value.map(serializarValorBackup);
+    if (typeof value === "object") {
+        if (typeof value.toDate === "function") {
+            try { return value.toDate().toISOString(); } catch (e) {}
+        }
+        if (typeof value.seconds === "number" && typeof value.nanoseconds === "number") {
+            return new Date(value.seconds * 1000).toISOString();
+        }
+        const out = {};
+        Object.entries(value).forEach(([k,v]) => { out[k] = serializarValorBackup(v); });
+        return out;
+    }
+    return value;
+}
+
+async function lerSnapshotBackup(ref, nome) {
+    try {
+        const snap = navigator.onLine
+            ? await ref.get({ source:"server" })
+            : await ref.get();
+        return snap.docs.map(doc => ({ id:doc.id, ...serializarValorBackup(doc.data()) }));
+    } catch (e) {
+        console.warn(`Backup de ${nome} usando cache/local:`, e);
+        const snap = await ref.get();
+        return snap.docs.map(doc => ({ id:doc.id, ...serializarValorBackup(doc.data()) }));
+    }
+}
+
+async function exportarBackupCompleto(btn=null) {
+    if (!db) return toast("Firebase não inicializado.", "error");
+
+    const textoOriginal = btn?.textContent || "";
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Gerando backup...";
+    }
+
+    try {
+        await esperarConfirmacaoServidor();
+
+        const [rebanho, pesagens, estoque, financeiro, vendas, operacoes, auditoria, configSnap] = await Promise.all([
+            lerSnapshotBackup(collectionRef("rebanho"), "rebanho"),
+            lerSnapshotBackup(collectionRef("pesagens"), "pesagens"),
+            lerSnapshotBackup(collectionRef("estoque"), "estoque"),
+            lerSnapshotBackup(collectionRef("financeiro"), "financeiro"),
+            lerSnapshotBackup(collectionRef("vendas"), "vendas"),
+            lerSnapshotBackup(collectionRef("operacoes"), "operacoes"),
+            lerSnapshotBackup(auditoriaRef(), "auditoria"),
+            configRef().get()
+        ]);
+
+        const backup = {
+            formato: "ControlAgro Backup",
+            versao: 1,
+            projetoFirebase: firebaseConfig.projectId,
+            propriedade: configGlobal.fazenda,
+            geradoEm: new Date().toISOString(),
+            origem: navigator.onLine ? "Firebase/Firestore" : "Cache local do Firestore",
+            totais: {
+                rebanho: rebanho.length,
+                pesagens: pesagens.length,
+                estoque: estoque.length,
+                financeiro: financeiro.length,
+                vendas: vendas.length,
+                operacoes: operacoes.length,
+                auditoria: auditoria.length
+            },
+            dados: {
+                configuracoes: configSnap.exists ? serializarValorBackup(configSnap.data()) : null,
+                rebanho,
+                pesagens,
+                estoque,
+                financeiro,
+                vendas,
+                operacoes,
+                auditoria
+            }
+        };
+
+        const json = JSON.stringify(backup, null, 2);
+        baixarArquivo(`controlagro_backup_${hojeISO()}.json`, json, "application/json;charset=utf-8;");
+        toast("Backup completo gerado com sucesso.");
+    } catch (e) {
+        console.error(e);
+        toast(`Não foi possível gerar o backup: ${e.message || e}`, "error");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = textoOriginal;
+        }
+    }
+}
+
+/* -------------------------
    ALERTAS
 ------------------------- */
 
@@ -4392,8 +5756,7 @@ function obterAlertas() {
     });
 
     const semPesagem = rebanhoGlobal.filter(a => {
-        const ultima = [...pesagensGlobal]
-            .filter(p => String(p.brinco) === String(a.brinco))
+        const ultima = pesagensDoAnimal(a)
             .sort((x,y) => String(y.data).localeCompare(String(x.data)))[0];
         return diasEntre(ultima?.data || a.dataEntrada) > configGlobal.pesagemAtrasada;
     }).length;
@@ -4702,8 +6065,8 @@ function montarRelatorio(tipo) {
     if (tipo === "pesagens") {
         titulo = "Histórico de pesagens";
         const dados = pesagensGlobal.filter(p => registroNoMes(p.data));
-        corpo = `<table><thead><tr><th>Data</th><th>Animal</th><th>Lote</th><th>Peso anterior</th><th>Peso atual</th><th>Ganho</th><th>GMD</th></tr></thead><tbody>
-        ${dados.map(p => `<tr><td>${formatarData(p.data)}</td><td>#${escapeHtml(p.brinco)}</td><td>${escapeHtml(p.lote)}</td><td>${numero(p.pesoAnterior)} kg / @15 ${arroba15(p.pesoAnterior).toFixed(2)} / @30 ${arroba30(p.pesoAnterior).toFixed(2)}</td><td>${numero(p.pesoAtual)} kg / @15 ${arroba15(p.pesoAtual).toFixed(2)} / @30 ${arroba30(p.pesoAtual).toFixed(2)}</td><td>${numero(p.ganho)} kg</td><td>${numero(p.gmd).toFixed(2)} kg/dia</td></tr>`).join("")}
+        corpo = `<table><thead><tr><th>Data</th><th>Animal</th><th>Categoria</th><th>Lote</th><th>Peso anterior</th><th>Peso atual</th><th>Ganho</th><th>GMD</th></tr></thead><tbody>
+        ${dados.map(p => `<tr><td>${formatarData(p.data)}</td><td>#${escapeHtml(p.brinco)}</td><td>${escapeHtml(categoriaDaPesagem(p))}</td><td>${escapeHtml(p.lote)}</td><td>${numero(p.pesoAnterior)} kg / @15 ${arroba15(p.pesoAnterior).toFixed(2)} / @30 ${arroba30(p.pesoAnterior).toFixed(2)}</td><td>${numero(p.pesoAtual)} kg / @15 ${arroba15(p.pesoAtual).toFixed(2)} / @30 ${arroba30(p.pesoAtual).toFixed(2)}</td><td>${numero(p.ganho)} kg</td><td>${numero(p.gmd).toFixed(2)} kg/dia</td></tr>`).join("")}
         </tbody></table>`;
     } else if (tipo === "financeiro") {
         titulo = "Relatório financeiro";
@@ -4776,7 +6139,8 @@ function preencherConfiguracoes() {
         cfgUsuario:configGlobal.usuario,
         cfgIniciais:configGlobal.iniciais,
         cfgEstoqueCritico:configGlobal.estoqueCritico,
-        cfgPesagemAtrasada:configGlobal.pesagemAtrasada
+        cfgPesagemAtrasada:configGlobal.pesagemAtrasada,
+        cfgGmdMeta:configGlobal.gmdMeta ?? ""
     };
     Object.entries(mapa).forEach(([id,v]) => {
         const el = document.getElementById(id);
@@ -4794,6 +6158,7 @@ async function salvarConfiguracoes() {
         iniciais:(document.getElementById("cfgIniciais")?.value.trim() || "US").toUpperCase().slice(0,3),
         estoqueCritico:Math.max(1, numero(document.getElementById("cfgEstoqueCritico")?.value) || 7),
         pesagemAtrasada:Math.max(1, numero(document.getElementById("cfgPesagemAtrasada")?.value) || 60),
+        gmdMeta:document.getElementById("cfgGmdMeta")?.value === "" ? null : Math.max(0, numero(document.getElementById("cfgGmdMeta")?.value)),
         mesSelecionado:mesGlobalSelecionado
     };
 
@@ -4931,6 +6296,8 @@ function atualizarTudo() {
     renderizarOperacoes();
     renderizarAlertasDashboard();
     atualizarDashboardDinamico();
+    atualizarDashboardOperacional();
+    atualizarKpisRebanhoFiltrado();
     aplicarConfiguracoes();
 }
 
@@ -4973,6 +6340,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     await inicializarFirebaseSeguro();
 });
 </script>
+
 
 
 </body>
