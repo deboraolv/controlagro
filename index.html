@@ -2238,7 +2238,7 @@ textarea.form-control {
             <div class="report-icon">⚖️</div>
             <h3>Histórico de pesagens</h3>
             <p>Evolução de peso e ganho médio diário dos animais.</p>
-            <button class="secondary-btn" onclick="gerarRelatorio('pesagens')">📥 Exportar PDF</button>
+            <button class="secondary-btn" onclick="exportarExcelPesagens()">📊 Exportar Excel</button>
         </div>
 
         <div class="report-card">
@@ -2603,9 +2603,28 @@ function mesesEntre(inicio, fim) {
 }
 
 function numero(value) {
-    if (typeof value === "number") return value;
-    const normalized = String(value ?? "").trim().replace(/./g,"").replace(",",".");
-    return Number(normalized) || 0;
+    if (typeof value === "number") {
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    let texto = String(value ?? "")
+        .trim()
+        .replace(/\s/g, "")
+        .replace(/R\$/gi, "");
+
+    if (!texto) return 0;
+
+    // Formato brasileiro: 1.234,56 -> 1234.56
+    if (texto.includes(",")) {
+        texto = texto.replace(/\./g, "").replace(",", ".");
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(texto)) {
+        // Milhar sem casas decimais: 1.234 -> 1234
+        texto = texto.replace(/\./g, "");
+    }
+    // Se houver apenas ponto decimal (ex.: input number = 420.5), ele é preservado.
+
+    const n = Number(texto);
+    return Number.isFinite(n) ? n : 0;
 }
 
 function arroba15(kg) {
@@ -4179,17 +4198,49 @@ async function importarPesagensPlanilha(linhas, arquivoOrigem="") {
    REBANHO
 ------------------------- */
 
+function compararBrincos(a, b) {
+    const ba = String(a?.brinco ?? "").trim();
+    const bb = String(b?.brinco ?? "").trim();
+
+    // Ordenação natural: 2, 3, 10, 39, 100 em vez de 10, 100, 2...
+    const cmp = ba.localeCompare(bb, "pt-BR", { numeric:true, sensitivity:"base" });
+    if (cmp !== 0) return cmp;
+
+    // Se o número do brinco for igual, organiza pela categoria.
+    return String(a?.categoria || "").localeCompare(String(b?.categoria || ""), "pt-BR", { sensitivity:"base" });
+}
+
 function rebanhoFiltrado() {
     const busca = String(filtroRebanhoAtual.busca || "").trim().toLowerCase();
     const categoria = String(filtroRebanhoAtual.categoria || "").trim().toLowerCase();
     const lote = String(filtroRebanhoAtual.lote || "").trim().toLowerCase();
+    const ordem = String(filtroRebanhoAtual.ordem || "brinco_asc");
 
-    return rebanhoGlobal.filter(item => {
+    const dados = rebanhoGlobal.filter(item => {
         const texto = `${item.brinco || ""} ${item.categoria || ""} ${item.lote || ""}`.toLowerCase();
         return (!busca || texto.includes(busca))
             && (!categoria || String(item.categoria || "").toLowerCase().includes(categoria))
             && (!lote || String(item.lote || "").toLowerCase().includes(lote));
     });
+
+    dados.sort((a,b) => {
+        if (ordem === "brinco_desc") return compararBrincos(b,a);
+        if (ordem === "categoria") {
+            const c = String(a.categoria || "").localeCompare(String(b.categoria || ""), "pt-BR", { sensitivity:"base" });
+            return c || compararBrincos(a,b);
+        }
+        if (ordem === "lote") {
+            const c = String(a.lote || "").localeCompare(String(b.lote || ""), "pt-BR", { numeric:true, sensitivity:"base" });
+            return c || compararBrincos(a,b);
+        }
+        if (ordem === "entrada_recente") {
+            const c = String(b.dataEntrada || "").localeCompare(String(a.dataEntrada || ""));
+            return c || compararBrincos(a,b);
+        }
+        return compararBrincos(a,b);
+    });
+
+    return dados;
 }
 
 function atualizarKpisRebanhoFiltrado(dados = rebanhoFiltrado()) {
@@ -4438,6 +4489,16 @@ function filtrarRebanho() {
                 <label>Lote</label>
                 <input class="form-control" name="lote" value="${escapeHtml(filtroRebanhoAtual.lote || "")}" placeholder="Ex.: Lote 03">
             </div>
+            <div class="form-group full">
+                <label>Ordenar animais por</label>
+                <select class="form-control" name="ordem">
+                    <option value="brinco_asc" ${(filtroRebanhoAtual.ordem || "brinco_asc") === "brinco_asc" ? "selected" : ""}>Brinco — menor para maior</option>
+                    <option value="brinco_desc" ${filtroRebanhoAtual.ordem === "brinco_desc" ? "selected" : ""}>Brinco — maior para menor</option>
+                    <option value="categoria" ${filtroRebanhoAtual.ordem === "categoria" ? "selected" : ""}>Categoria</option>
+                    <option value="lote" ${filtroRebanhoAtual.ordem === "lote" ? "selected" : ""}>Lote</option>
+                    <option value="entrada_recente" ${filtroRebanhoAtual.ordem === "entrada_recente" ? "selected" : ""}>Entrada mais recente</option>
+                </select>
+            </div>
         </div>
         <div class="modal-actions" style="justify-content:flex-start;margin-top:14px;">
             <button class="ghost-btn" type="button" onclick="limparFiltroRebanho()">Limpar filtros</button>
@@ -4453,7 +4514,7 @@ function filtrarRebanho() {
 }
 
 function limparFiltroRebanho() {
-    filtroRebanhoAtual = {};
+    filtroRebanhoAtual = { ordem:"brinco_asc" };
     fecharModalAcao();
     atualizarTabelaRebanhoNuvem();
     toast("Filtros do rebanho removidos.");
@@ -5644,21 +5705,68 @@ function atualizarDashboardOperacional() {
    BACKUP COMPLETO
 ------------------------- */
 
-function serializarValorBackup(value) {
+function serializarValorBackup(value, vistos = new WeakSet(), profundidade = 0) {
     if (value === null || value === undefined) return value ?? null;
-    if (Array.isArray(value)) return value.map(serializarValorBackup);
-    if (typeof value === "object") {
+
+    const tipo = typeof value;
+    if (tipo === "string" || tipo === "number" || tipo === "boolean") return value;
+    if (tipo === "bigint") return value.toString();
+    if (tipo === "function" || tipo === "symbol") return String(value);
+
+    // Evita recursão infinita em objetos internos do SDK do Firebase.
+    if (tipo === "object") {
+        if (profundidade > 50) return "[Profundidade máxima atingida]";
+        if (vistos.has(value)) return "[Referência circular omitida]";
+
+        // Firestore Timestamp.
         if (typeof value.toDate === "function") {
-            try { return value.toDate().toISOString(); } catch (e) {}
+            try {
+                const d = value.toDate();
+                if (d instanceof Date && !Number.isNaN(d.getTime())) return d.toISOString();
+            } catch (e) {}
         }
+
         if (typeof value.seconds === "number" && typeof value.nanoseconds === "number") {
-            return new Date(value.seconds * 1000).toISOString();
+            try { return new Date(value.seconds * 1000).toISOString(); } catch (e) {}
         }
-        const out = {};
-        Object.entries(value).forEach(([k,v]) => { out[k] = serializarValorBackup(v); });
-        return out;
+
+        // Date nativo.
+        if (value instanceof Date) {
+            return Number.isNaN(value.getTime()) ? null : value.toISOString();
+        }
+
+        // Firestore GeoPoint.
+        if (typeof value.latitude === "number" && typeof value.longitude === "number") {
+            return { latitude:value.latitude, longitude:value.longitude };
+        }
+
+        // Firestore DocumentReference. Não percorre o objeto `firestore`, que possui ciclos.
+        if (typeof value.path === "string" && value.firestore) {
+            return { __tipo:"DocumentReference", path:value.path };
+        }
+
+        // Firestore Bytes / Blob, quando disponível.
+        if (typeof value.toBase64 === "function") {
+            try { return { __tipo:"Bytes", base64:value.toBase64() }; } catch (e) {}
+        }
+
+        vistos.add(value);
+        try {
+            if (Array.isArray(value)) {
+                return value.map(v => serializarValorBackup(v, vistos, profundidade + 1));
+            }
+
+            const out = {};
+            for (const [k, v] of Object.entries(value)) {
+                out[k] = serializarValorBackup(v, vistos, profundidade + 1);
+            }
+            return out;
+        } finally {
+            vistos.delete(value);
+        }
     }
-    return value;
+
+    return String(value);
 }
 
 async function lerSnapshotBackup(ref, nome) {
@@ -6011,6 +6119,73 @@ function baixarArquivo(nome, conteudo, mime="text/csv;charset=utf-8;") {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+function exportarExcelPesagens() {
+    if (!window.XLSX) {
+        toast("Biblioteca de Excel indisponível. Recarregue a página e tente novamente.", "error");
+        return;
+    }
+
+    const dados = [...pesagensGlobal]
+        .filter(p => registroNoMes(p.data))
+        .sort((a,b) => {
+            const dataCmp = String(b.data || "").localeCompare(String(a.data || ""));
+            if (dataCmp !== 0) return dataCmp;
+            return String(a.brinco || "").localeCompare(String(b.brinco || ""), "pt-BR", { numeric:true, sensitivity:"base" });
+        });
+
+    if (!dados.length) {
+        toast("Não há pesagens para exportar no período selecionado.", "warning");
+        return;
+    }
+
+    const linhas = [
+        [
+            "Data", "Brinco", "Categoria", "Lote",
+            "Peso anterior (kg)", "Peso anterior (@15)", "Peso anterior (@30)",
+            "Peso atual (kg)", "Peso atual (@15)", "Peso atual (@30)",
+            "Ganho (kg)", "GMD (kg/dia)"
+        ],
+        ...dados.map(p => {
+            const categoria = categoriaDaPesagem(p);
+            const pesoAnterior = numero(p.pesoAnterior);
+            const pesoAtual = numero(p.pesoAtual);
+            const ganho = numero(p.ganho ?? (pesoAtual - pesoAnterior));
+            return [
+                formatarData(p.data),
+                p.brinco || "",
+                categoria || "",
+                p.lote || "",
+                pesoAnterior,
+                Number(arroba15(pesoAnterior).toFixed(2)),
+                Number(arroba30(pesoAnterior).toFixed(2)),
+                pesoAtual,
+                Number(arroba15(pesoAtual).toFixed(2)),
+                Number(arroba30(pesoAtual).toFixed(2)),
+                ganho,
+                Number(numero(p.gmd).toFixed(3))
+            ];
+        })
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(linhas);
+    ws["!cols"] = [
+        {wch:12}, {wch:12}, {wch:16}, {wch:14},
+        {wch:18}, {wch:20}, {wch:20},
+        {wch:16}, {wch:18}, {wch:18},
+        {wch:14}, {wch:16}
+    ];
+
+    // Filtro automático no cabeçalho para facilitar análise no Excel.
+    ws["!autofilter"] = { ref:`A1:L${linhas.length}` };
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Pesagens");
+
+    const periodo = mesGlobalSelecionado === "all" ? "historico_completo" : mesGlobalSelecionado;
+    XLSX.writeFile(wb, `controlagro_pesagens_${periodo}_${hojeISO()}.xlsx`);
+    toast(`${dados.length} pesagem(ns) exportada(s) para Excel.`);
 }
 
 function exportarCSV(tipo) {
