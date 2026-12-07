@@ -2749,28 +2749,19 @@ function valorPlanilha(row, aliases) {
 }
 
 function dataPlanilhaISO(value) {
-    if (!value && value !== 0) return "";
-
+    let iso = "";
     if (value instanceof Date && !Number.isNaN(value.getTime())) {
-        const local = new Date(value.getTime() - value.getTimezoneOffset() * 60000);
-        return local.toISOString().slice(0,10);
+        iso = new Date(value.getTime() - value.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    } else if (typeof value === "number" && Number.isFinite(value) && value >= 61 && value < 2958466) {
+        iso = new Date(Date.UTC(1899, 11, 30) + Math.floor(value) * 86400000).toISOString().slice(0,10);
+    } else {
+        const texto = String(value ?? "").trim();
+        const br = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+        if (br) iso = `${br[3]}-${br[2].padStart(2,"0")}-${br[1].padStart(2,"0")}`;
+        else if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) iso = texto;
     }
-
-    if (typeof value === "number" && Number.isFinite(value)) {
-        const d = new Date(Date.UTC(1899, 11, 30) + Math.round(value) * 86400000);
-        return d.toISOString().slice(0,10);
-    }
-
-    const texto = String(value).trim();
-    const normalizada = normalizarDataISO(texto);
-    if (normalizada) return normalizada;
-
-    const match = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-    if (match) {
-        return `${match[3]}-${String(match[2]).padStart(2,"0")}-${String(match[1]).padStart(2,"0")}`;
-    }
-
-    return "";
+    const d = new Date(iso + "T00:00:00Z");
+    return iso && Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === iso ? iso : "";
 }
 
 function numeroPlanilha(value) {
@@ -2836,9 +2827,9 @@ async function lerArquivoPlanilha(file) {
 
     let workbook;
     if (nome.endsWith(".csv")) {
-        workbook = XLSX.read(await file.text(), { type:"string", cellDates:true });
+        workbook = XLSX.read(await file.text(), { type:"string", raw:true, cellDates:false });
     } else {
-        workbook = XLSX.read(await file.arrayBuffer(), { type:"array", cellDates:true });
+        workbook = XLSX.read(await file.arrayBuffer(), { type:"array", cellDates:false });
     }
 
     const primeiraAba = workbook.SheetNames[0];
@@ -4007,27 +3998,19 @@ async function importarRebanhoPlanilha(linhas, arquivoOrigem="") {
 }
 
 function resolverAnimalImportacaoPesagem(brinco, categoria, numeroLinha, erros) {
-    const candidatos = animaisComBrinco(brinco);
-    if (!candidatos.length) {
-        erros.push(`Linha ${numeroLinha}: animal #${brinco} não encontrado no rebanho.`);
-        return null;
-    }
-
-    if (categoria) {
-        const animal = candidatos.find(a => mesmoBrincoCategoria(a, brinco, categoria));
-        if (!animal) {
-            erros.push(`Linha ${numeroLinha}: animal #${brinco} não encontrado na categoria "${categoria}".`);
-            return null;
-        }
-        return animal;
-    }
-
-    if (candidatos.length > 1) {
-        erros.push(`Linha ${numeroLinha}: o brinco #${brinco} existe em mais de uma categoria. Informe a Categoria.`);
-        return null;
-    }
-
-    return candidatos[0];
+    const chave = normalizarChaveTexto(brinco);
+    const numerico = /^\d+$/.test(chave);
+    const semZeros = v => v.replace(/^0+(?=\d)/, "");
+    const candidatos = rebanhoGlobal.filter(a => {
+        const atual = normalizarChaveTexto(a.brinco);
+        return atual === chave || (numerico && /^\d+$/.test(atual) && semZeros(atual) === semZeros(chave));
+    });
+    const filtrados = categoria ? candidatos.filter(a => normalizarChaveTexto(a.categoria) === normalizarChaveTexto(categoria)) : candidatos;
+    if (filtrados.length === 1) return filtrados[0];
+    erros.push(filtrados.length > 1
+        ? `Linha ${numeroLinha}: brinco #${brinco} ambiguo. Confira a categoria e os cadastros com zeros a esquerda.`
+        : `Linha ${numeroLinha}: animal #${brinco} nao encontrado${categoria ? ` na categoria "${categoria}"` : " no rebanho"}.`);
+    return null;
 }
 
 async function importarPesagensPlanilha(linhas, arquivoOrigem="") {
@@ -4074,7 +4057,10 @@ async function importarPesagensPlanilha(linhas, arquivoOrigem="") {
     });
 
     if (erros.length) {
-        throw new Error(`A importação foi cancelada. Corrija a planilha:\n${erros.slice(0,10).join("\n")}${erros.length > 10 ? `\n... e mais ${erros.length-10} erro(s).` : ""}`);
+        const detalhes = erros.join("\n");
+        if (!novas.length || arquivoOrigem === "preenchimento_em_massa" || !window.confirm(`${detalhes}\n\nImportar somente as ${novas.length} pesagens validas?`)) {
+            throw new Error(`Importacao cancelada. Corrija a planilha:\n${detalhes}`);
+        }
     }
 
     const porAnimal = new Map();
@@ -4191,7 +4177,7 @@ async function importarPesagensPlanilha(linhas, arquivoOrigem="") {
     }
 
     const acao = arquivoOrigem === "preenchimento_em_massa" ? "salva(s)" : "importada(s)";
-    return `${totalNovas} pesagem(ns) ${acao} no Firebase${ignorados ? ` • ${ignorados} duplicada(s) ignorada(s)` : ""}. GMD recalculado automaticamente.`;
+    return `${totalNovas} pesagem(ns) ${acao} no Firebase${ignorados ? ` • ${ignorados} duplicada(s) ignorada(s)` : ""}${erros.length ? ` • ${erros.length} erro(s) de validacao` : ""}. GMD recalculado automaticamente.`;
 }
 
 /* -------------------------
